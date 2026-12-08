@@ -46,7 +46,10 @@ option optimize_for        = SPEED;
 service GraphService {
     rpc Authenticate(AuthRequest) returns (AuthResponse) {}
     rpc Execute(ExecuteRequest) returns (ExecuteResponse) {}
-    rpc StreamingExecute(ExecuteRequest) returns (stream ExecuteResponse) {}
+    rpc StreamingExecute(ExecuteRequest) returns (stream StreamingExecuteResponse) {}
+
+    rpc GetServiceGroupInfo(GetServiceGroupInfoRequest)
+        returns (GetServiceGroupInfoResponse) {}
 }
 
 message QueryStats {
@@ -104,6 +107,21 @@ message ExecuteResponse {
     bytes                                 cursor  = 4;
 }
 
+// A complete stream ends with exactly one final response and an OK RPC status.
+message StreamingExecuteResponse {
+    oneof response {
+        nebula.proto.vector.VectorTableMetaData metadata = 1;
+        nebula.proto.vector.VectorBatch batch = 2;
+        ExecuteFinal final = 3;
+    }
+}
+
+message ExecuteFinal {
+    nebula.proto.common.Status status = 1;
+    Summary summary = 2;
+    bytes cursor = 3;
+}
+
 message AuthRequest {
     bytes                          username    = 1;
     bytes                          auth_info   = 2;
@@ -114,4 +132,14 @@ message AuthResponse {
     nebula.proto.common.Status status     = 1;
     int64                      session_id = 2;
     bytes                      version    = 3;
+}
+
+message GetServiceGroupInfoRequest {
+    bytes service_group = 1;
+}
+
+message GetServiceGroupInfoResponse {
+    nebula.proto.common.Status status     = 1;
+    uint32                     part_count = 2;
+    bytes                      owner      = 3;
 }
