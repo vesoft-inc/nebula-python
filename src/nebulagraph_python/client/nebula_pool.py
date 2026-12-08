@@ -15,10 +15,10 @@
 """NebulaPool implementation using Python configuration style"""
 
 import logging
-import time
 import threading
+import time
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, List, Optional
 
 from nebulagraph_python.client.address_utils import parse_hosts
 from nebulagraph_python.client.client_pool_factory import ClientPoolFactory
@@ -39,9 +39,9 @@ from nebulagraph_python.client.constants import (
     DEFAULT_STRICT_SERVER_HEALTHY,
     DEFAULT_TEST_ON_BORROW,
 )
-from nebulagraph_python.data import HostAddress, SSLParam
 from nebulagraph_python.client.nebula_client import NebulaClient
 from nebulagraph_python.client.round_robin_load_balancer import RoundRobinLoadBalancer
+from nebulagraph_python.data import HostAddress, SSLParam
 
 if TYPE_CHECKING:
     pass
@@ -175,8 +175,6 @@ class NebulaPool:
             except Exception as e:
                 logger.warning(f"Failed to create initial client: {e}")
 
-    
-
     def get_client(self) -> NebulaClient:
         """Get a client from the pool"""
         if self._closed:
@@ -211,12 +209,19 @@ class NebulaPool:
                 if not self.config.block_when_exhausted:
                     raise RuntimeError("No available clients in pool")
 
-        raise RuntimeError(f"Timeout waiting for client after {self.config.max_wait_ms}ms")
+        raise RuntimeError(
+            f"Timeout waiting for client after {self.config.max_wait_ms}ms"
+        )
 
     def return_client(self, client: NebulaClient) -> None:
         """Return a client to the pool"""
         if self._closed:
             return
+
+        if client.has_active_streaming_result() is True:
+            raise RuntimeError(
+                "the client has an unread streaming result; consume or close it first"
+            )
 
         with self._lock:
             if client in self._in_use:

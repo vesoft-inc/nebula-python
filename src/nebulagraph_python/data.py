@@ -145,9 +145,13 @@ class ExtraInfo:
     affected_nodes: int = 0
     affected_edges: int = 0
     total_server_time_us: int = 0
+    parse_time_us: int = 0
     build_time_us: int = 0
     optimize_time_us: int = 0
     serialize_time_us: int = 0
+    num_warnings: int = 0
+    num_exported_records: int = 0
+    export_paths: List[bytes] = field(default_factory=list)
 
     def __str__(self) -> str:
         return (
@@ -155,7 +159,12 @@ class ExtraInfo:
             f"affectedNodes={self.affected_nodes}, "
             f"affectedEdges={self.affected_edges}, "
             f"totalServerTimeUs={self.total_server_time_us}, "
+            f"parseTimeUs={self.parse_time_us}, "
             f"buildTimeUs={self.build_time_us}, "
             f"optimizeTimeUs={self.optimize_time_us}, "
+            f"serializeTimeUs={self.serialize_time_us}, "
+            f"numWarnings={self.num_warnings}, "
+            f"numExportedRecords={self.num_exported_records}, "
+            f"exportPaths={self.export_paths}}}"
             f"serializeTimeUs={self.serialize_time_us}}}"
         )
