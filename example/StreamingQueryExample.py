@@ -55,7 +55,7 @@ def streaming_query(client: NebulaClient) -> None:
 
 def main() -> None:
     client = NebulaClient(
-        addresses=os.getenv("NEBULA_HOST", "127.0.0.1"),
+        addresses=os.getenv("NEBULA_HOST", "127.0.0.1:9669"),
         user_name=os.getenv("NEBULA_USER", "root"),
         password=os.getenv("NEBULA_PASSWORD", "NebulaGraph01"),
         connect_timeout_ms=1000,
