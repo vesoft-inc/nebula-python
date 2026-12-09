@@ -50,7 +50,6 @@ def success_final() -> StreamingExecuteResponse:
     response.final.summary.elapsed_time.parse_time_us = 3
     response.final.summary.elapsed_time.build_time_us = 5
     response.final.summary.elapsed_time.optimize_time_us = 7
-    response.final.summary.elapsed_time.execution_time_us = 11
     response.final.summary.elapsed_time.serialize_time_us = 13
     response.final.summary.query_stats.num_affected_nodes = 17
     response.final.summary.query_stats.num_affected_edges = 19

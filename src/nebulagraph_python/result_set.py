@@ -93,16 +93,28 @@ class ResultTable:
         if table is not None:
             if not isinstance(table, VectorResultTable):
                 raise InternalError("table must be a VectorResultTable")
-            if not table.HasField("meta"):
+            if not table.HasField("meta") or (
+                    not table.meta.HasField("row_type")
+                    and table.meta.num_records == 0
+                    and table.meta.num_batches == 0
+                    and not table.batch
+            ):
                 schema = None
                 self.batches = []
                 self.total_num_records = 0
             else:
-                if len(table.batch) > 0 and table.meta.num_batches != len(table.batch):
+                if table.meta.num_batches != len(table.batch):
                     raise RuntimeError(
                         "the number of batches does not match result metadata"
                     )
-                schema = ResultSchema(table.meta)
+                schema = (
+                    None
+                    if not table.meta.HasField("row_type")
+                       and table.meta.num_records == 0
+                       and table.meta.num_batches == 0
+                       and not table.batch
+                    else ResultSchema(table.meta)
+                )
                 self.batches = list(table.batch)
                 self.total_num_records = table.meta.num_records
         else:
@@ -177,7 +189,13 @@ class ResultTable:
             return 0
         if self._current_batch.get_vectors_count() > 0:
             return self._current_batch.get_batch_row_size()
-        return self.total_num_records if self.num_batches == 1 else 0
+        return (
+            self.total_num_records
+            if self.num_batches == 1
+               and not self.column_names
+               and not self.column_data_types
+            else 0
+        )
 
     def __iter__(self):
         return self
