@@ -1,4 +1,4 @@
-# Copyright 2025 vesoft-inc
+# Copyright 2026 vesoft-inc
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -119,6 +119,26 @@ class ExecuteResponse(_message.Message):
     cursor: bytes
     def __init__(self, status: _Optional[_Union[_nebula_common_pb2.Status, _Mapping]] = ..., result: _Optional[_Union[_vector_pb2.VectorResultTable, _Mapping]] = ..., summary: _Optional[_Union[Summary, _Mapping]] = ..., cursor: _Optional[bytes] = ...) -> None: ...
 
+class StreamingExecuteResponse(_message.Message):
+    __slots__ = ["metadata", "batch", "final"]
+    METADATA_FIELD_NUMBER: _ClassVar[int]
+    BATCH_FIELD_NUMBER: _ClassVar[int]
+    FINAL_FIELD_NUMBER: _ClassVar[int]
+    metadata: _vector_pb2.VectorTableMetaData
+    batch: _vector_pb2.VectorBatch
+    final: ExecuteFinal
+    def __init__(self, metadata: _Optional[_Union[_vector_pb2.VectorTableMetaData, _Mapping]] = ..., batch: _Optional[_Union[_vector_pb2.VectorBatch, _Mapping]] = ..., final: _Optional[_Union[ExecuteFinal, _Mapping]] = ...) -> None: ...
+
+class ExecuteFinal(_message.Message):
+    __slots__ = ["status", "summary", "cursor"]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    SUMMARY_FIELD_NUMBER: _ClassVar[int]
+    CURSOR_FIELD_NUMBER: _ClassVar[int]
+    status: _nebula_common_pb2.Status
+    summary: Summary
+    cursor: bytes
+    def __init__(self, status: _Optional[_Union[_nebula_common_pb2.Status, _Mapping]] = ..., summary: _Optional[_Union[Summary, _Mapping]] = ..., cursor: _Optional[bytes] = ...) -> None: ...
+
 class AuthRequest(_message.Message):
     __slots__ = ["username", "auth_info", "client_info"]
     USERNAME_FIELD_NUMBER: _ClassVar[int]
@@ -138,3 +158,19 @@ class AuthResponse(_message.Message):
     session_id: int
     version: bytes
     def __init__(self, status: _Optional[_Union[_nebula_common_pb2.Status, _Mapping]] = ..., session_id: _Optional[int] = ..., version: _Optional[bytes] = ...) -> None: ...
+
+class GetServiceGroupInfoRequest(_message.Message):
+    __slots__ = ["service_group"]
+    SERVICE_GROUP_FIELD_NUMBER: _ClassVar[int]
+    service_group: bytes
+    def __init__(self, service_group: _Optional[bytes] = ...) -> None: ...
+
+class GetServiceGroupInfoResponse(_message.Message):
+    __slots__ = ["status", "part_count", "owner"]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    PART_COUNT_FIELD_NUMBER: _ClassVar[int]
+    OWNER_FIELD_NUMBER: _ClassVar[int]
+    status: _nebula_common_pb2.Status
+    part_count: int
+    owner: bytes
+    def __init__(self, status: _Optional[_Union[_nebula_common_pb2.Status, _Mapping]] = ..., part_count: _Optional[int] = ..., owner: _Optional[bytes] = ...) -> None: ...

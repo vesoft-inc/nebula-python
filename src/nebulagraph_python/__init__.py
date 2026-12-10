@@ -21,7 +21,7 @@ from .client import (
     NebulaPoolConfig,
     unwrap_value,
 )
-from .result_set import Record, ResultSet
+from .result_set import Record, ResultSet, StreamingResultSet
 
 __all__ = [
     "ConnectionConfig",
@@ -32,5 +32,6 @@ __all__ = [
     "NebulaPoolConfig",
     "Record",
     "ResultSet",
+    "StreamingResultSet",
     "unwrap_value",
 ]

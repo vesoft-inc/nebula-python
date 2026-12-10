@@ -18,15 +18,19 @@ import logging
 import random
 import threading
 import time
-from typing import Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, List, Optional
 
-import grpc
-
-from nebulagraph_python._error_code import ErrorCode
+from nebulagraph_python.client._connection import (
+    AsyncConnection,
+    ConnectionConfig,
+    GrpcConnection,
+)
 from nebulagraph_python.client.address_utils import parse_hosts
-from nebulagraph_python.client._connection import GrpcConnection, AsyncConnection, ConnectionConfig
 from nebulagraph_python.client.auth_result import AuthResult
-from nebulagraph_python.client.base_executor import NebulaBaseExecutor, NebulaBaseAsyncExecutor
+from nebulagraph_python.client.base_executor import (
+    NebulaBaseAsyncExecutor,
+    NebulaBaseExecutor,
+)
 from nebulagraph_python.client.constants import (
     DEFAULT_CONNECT_TIMEOUT_MS,
     DEFAULT_ENABLE_TLS,
@@ -39,9 +43,8 @@ from nebulagraph_python.data import HostAddress, SSLParam
 from nebulagraph_python.error import (
     AuthenticatingError,
     ExecutingError,
-    NebulaGraphRemoteError,
 )
-from nebulagraph_python.result_set import ResultSet
+from nebulagraph_python.result_set import ResultSet, StreamingResultSet
 
 if TYPE_CHECKING:
     pass
@@ -158,10 +161,36 @@ class NebulaClient(NebulaBaseExecutor):
         """Execute a query with custom timeout"""
         with self._lock:
             self._check_closed()
-            response = self.connection.execute_default_timeout(
-                self.session_id, gql
-            )
+            response = self.connection.execute_default_timeout(self.session_id, gql)
         return ResultSet(response)
+
+    def streaming_execute(
+        self,
+        statement: str,
+        *,
+        timeout: Optional[float] = None,
+    ) -> StreamingResultSet:
+        """Execute a query and consume its rows one batch at a time.
+
+        The returned result must be fully consumed or closed before this client
+        can execute another query or be returned to a pool.
+        """
+        request_timeout = (
+            self.request_timeout_mills if timeout is None else int(timeout)
+        )
+        if request_timeout <= 0:
+            request_timeout = DEFAULT_MAX_TIMEOUT_MS
+        with self._lock:
+            self._check_closed()
+            return self.connection.streaming_execute(
+                self.session_id,
+                statement,
+                request_timeout,
+            )
+
+    def has_active_streaming_result(self) -> bool:
+        """Return whether this client owns an unread streaming result."""
+        return self.connection is not None and self.connection.has_active_stream()
 
     def get_session_id(self) -> int:
         """Get the session ID"""
@@ -209,13 +238,13 @@ class NebulaClient(NebulaBaseExecutor):
             if not self.is_closed:
                 self.is_closed = True
                 if self.connection is not None:
+                    self.connection.close_active_stream()
                     try:
-                        self.connection.execute(
-                            self.session_id, "SESSION CLOSE", 1000
-                        )
-                        self.connection.close()
+                        self.connection.execute(self.session_id, "SESSION CLOSE", 1000)
                     except Exception as e:
-                        logger.warn(f"signout failed: {e}")
+                        logger.warning(f"signout failed: {e}")
+                    finally:
+                        self.connection.close()
                 self.connection = None
 
     def is_closed_client(self) -> bool:
@@ -261,6 +290,7 @@ class AsyncNebulaClient(NebulaBaseAsyncExecutor):
         """
         # Parse addresses using centralized address parser from address_utils
         from nebulagraph_python.client.address_utils import parse_hosts
+
         self.servers: List[HostAddress] = parse_hosts(addresses)
         self.user_name: str = user_name
         self.password: Optional[str] = password
@@ -356,7 +386,7 @@ class AsyncNebulaClient(NebulaBaseAsyncExecutor):
                         )
                         await self.connection.close()
                     except Exception as e:
-                        logger.warn(f"signout failed: {e}")
+                        logger.warning(f"signout failed: {e}")
                 self.connection = None
 
     def is_closed_client(self) -> bool:

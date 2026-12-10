@@ -1,4 +1,4 @@
-# Copyright 2025 vesoft-inc
+# Copyright 2026 vesoft-inc
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -42,7 +42,12 @@ class GraphServiceStub(object):
         self.StreamingExecute = channel.unary_stream(
                 '/nebula.proto.graph.GraphService/StreamingExecute',
                 request_serializer=graph__pb2.ExecuteRequest.SerializeToString,
-                response_deserializer=graph__pb2.ExecuteResponse.FromString,
+                response_deserializer=graph__pb2.StreamingExecuteResponse.FromString,
+                )
+        self.GetServiceGroupInfo = channel.unary_unary(
+                '/nebula.proto.graph.GraphService/GetServiceGroupInfo',
+                request_serializer=graph__pb2.GetServiceGroupInfoRequest.SerializeToString,
+                response_deserializer=graph__pb2.GetServiceGroupInfoResponse.FromString,
                 )
 
 
@@ -68,6 +73,12 @@ class GraphServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetServiceGroupInfo(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_GraphServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -84,7 +95,12 @@ def add_GraphServiceServicer_to_server(servicer, server):
             'StreamingExecute': grpc.unary_stream_rpc_method_handler(
                     servicer.StreamingExecute,
                     request_deserializer=graph__pb2.ExecuteRequest.FromString,
-                    response_serializer=graph__pb2.ExecuteResponse.SerializeToString,
+                    response_serializer=graph__pb2.StreamingExecuteResponse.SerializeToString,
+            ),
+            'GetServiceGroupInfo': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetServiceGroupInfo,
+                    request_deserializer=graph__pb2.GetServiceGroupInfoRequest.FromString,
+                    response_serializer=graph__pb2.GetServiceGroupInfoResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -144,6 +160,23 @@ class GraphService(object):
             metadata=None):
         return grpc.experimental.unary_stream(request, target, '/nebula.proto.graph.GraphService/StreamingExecute',
             graph__pb2.ExecuteRequest.SerializeToString,
-            graph__pb2.ExecuteResponse.FromString,
+            graph__pb2.StreamingExecuteResponse.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def GetServiceGroupInfo(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/nebula.proto.graph.GraphService/GetServiceGroupInfo',
+            graph__pb2.GetServiceGroupInfoRequest.SerializeToString,
+            graph__pb2.GetServiceGroupInfoResponse.FromString,
             options, channel_credentials,
             insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
