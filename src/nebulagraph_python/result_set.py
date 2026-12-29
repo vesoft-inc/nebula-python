@@ -716,12 +716,14 @@ class ResultSet:
             if not have_console:
                 console.file.seek(0)
                 return console.file.read()
+            return None
 
         if self.size == 0:
             console.print("[yellow]Empty result set[/yellow]")
             if not have_console:
                 console.file.seek(0)
                 return console.file.read()
+            return None
 
         if style == "rows":
             row_num = 1
